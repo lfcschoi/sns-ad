@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<!-- saved from url=(0055)file:///C:/Users/user/Downloads/sns_ad_dashboard_3.html -->
+<html lang="ko"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SNS 광고 대시보드</title>
+<link href="./index_files/css2" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f4f0;
+  --surface: #ffffff;
+  --surface2: #f0efe9;
+  --border: #e2e0d8;
+  --border2: #d0cec4;
+  --text: #1a1917;
+  --text2: #6b6960;
+  --text3: #9e9c95;
+  --accent: #1a1917;
+  --yt: #cc0000;
+  --tt: #444;
+  --ig: #c13584;
+  --blue: #2563eb;
+  --green: #16a34a;
+  --amber: #d97706;
+  --mono: 'DM Mono', monospace;
+  --sans: 'Noto Sans KR', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--sans); background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6; min-height: 100vh; }
+
+/* Layout */
+.layout { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+.sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 2rem 1.25rem; display: flex; flex-direction: column; gap: 2rem; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.main { padding: 2rem; overflow-x: hidden; }
+
+/* Sidebar */
+.logo { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text); }
+.logo span { color: var(--text3); font-weight: 400; }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-item { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; font-size: 13px; color: var(--text2); cursor: pointer; border: none; background: none; width: 100%; text-align: left; transition: background .15s, color .15s; }
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--text); color: #fff; }
+.nav-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.sidebar-section { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text3); padding: 0 10px; margin-bottom: 4px; }
+
+/* Header */
+.page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; }
+.page-title { font-size: 22px; font-weight: 700; }
+.page-sub { font-size: 13px; color: var(--text3); margin-top: 2px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; border: 1px solid var(--border2); background: var(--surface); cursor: pointer; color: var(--text); transition: background .15s; font-family: var(--sans); }
+.btn:hover { background: var(--surface2); }
+.btn-primary { background: var(--text); color: #fff; border-color: var(--text); }
+.btn-primary:hover { background: #333; }
+
+/* Metric cards */
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 2rem; }
+.metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; }
+.metric-label { font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--text3); margin-bottom: 6px; }
+.metric-value { font-family: var(--mono); font-size: 20px; font-weight: 500; color: var(--text); }
+.metric-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+.metric-badge { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 20px; margin-top: 4px; }
+.badge-green { background: #dcfce7; color: #15803d; }
+.badge-amber { background: #fef3c7; color: #92400e; }
+.badge-blue { background: #dbeafe; color: #1d4ed8; }
+
+/* Section */
+.section { margin-bottom: 2rem; }
+.section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.section-title { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text2); }
+
+/* Month block */
+.month-block { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
+.month-head { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; cursor: pointer; border: none; background: none; width: 100%; text-align: left; }
+.month-head:hover { background: var(--surface2); }
+.month-head-left { display: flex; align-items: center; gap: 12px; }
+.month-color { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.month-name { font-size: 15px; font-weight: 700; color: var(--text); }
+.month-meta { font-size: 12px; color: var(--text3); margin-top: 1px; }
+.month-head-right { display: flex; align-items: center; gap: 24px; }
+.month-stat { text-align: right; }
+.month-stat-val { font-family: var(--mono); font-size: 14px; font-weight: 500; color: var(--text); }
+.month-stat-lbl { font-size: 11px; color: var(--text3); }
+.chevron { font-size: 12px; color: var(--text3); transition: transform .2s; }
+.month-body { display: none; border-top: 1px solid var(--border); }
+.month-body.open { display: block; }
+
+/* Creator row */
+.creator-table { width: 100%; border-collapse: collapse; }
+.creator-table td { padding: 12px 1.25rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+.creator-table tr:last-child td { border-bottom: none; }
+.creator-col-name { width: 140px; }
+.creator-col-budget { width: 160px; }
+.creator-col-views { width: 220px; }
+.creator-col-links { }
+.col-head { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); padding: 8px 1.25rem !important; background: var(--surface2); }
+.creator-name { font-size: 13px; font-weight: 700; color: var(--text); }
+.creator-handle { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+/* Budget input */
+.budget-display { font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--text); }
+.budget-editable { display: none; }
+.budget-editable input { font-family: var(--mono); font-size: 13px; padding: 4px 8px; border: 1px solid var(--border2); border-radius: 6px; width: 130px; background: var(--surface); color: var(--text); }
+.edit-mode .budget-display { display: none; }
+.edit-mode .budget-editable { display: block; }
+
+/* Views input */
+.views-grid { display: flex; flex-direction: column; gap: 5px; }
+.view-row { display: flex; align-items: center; gap: 6px; }
+.view-platform { font-size: 10px; font-weight: 700; letter-spacing: .05em; padding: 2px 7px; border-radius: 20px; flex-shrink: 0; min-width: 44px; text-align: center; }
+.plat-yt { background: #fee2e2; color: #991b1b; }
+.plat-tt { background: #f3f4f6; color: #374151; }
+.plat-ig { background: #fce7f3; color: #9d174d; }
+.view-input { font-family: var(--mono); font-size: 12px; padding: 3px 8px; border: 1px solid var(--border); border-radius: 6px; width: 120px; background: var(--surface); color: var(--text); }
+.view-input:focus { outline: none; border-color: var(--text); }
+.view-result { font-family: var(--mono); font-size: 12px; color: var(--text2); min-width: 60px; }
+.view-na { font-size: 11px; color: var(--text3); font-style: italic; }
+
+/* Links */
+.links-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+.link-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 3px 9px; border-radius: 20px; border: 1px solid; text-decoration: none; transition: opacity .15s; }
+.link-chip:hover { opacity: .7; }
+.lc-yt { border-color: #fca5a5; color: #991b1b; background: #fff5f5; }
+.lc-ig { border-color: #f9a8d4; color: #9d174d; background: #fdf2f8; }
+.lc-tt { border-color: #d1d5db; color: #374151; background: #f9fafb; }
+
+/* Add month form */
+.add-form { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 12px; }
+.add-form h3 { font-size: 14px; font-weight: 700; margin-bottom: 1rem; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-label { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text3); }
+.form-input { padding: 8px 12px; border: 1px solid var(--border2); border-radius: 8px; font-size: 13px; font-family: var(--sans); background: var(--surface); color: var(--text); }
+.form-input:focus { outline: none; border-color: var(--text); }
+.creator-entry { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 8px; background: var(--surface2); }
+.creator-entry-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.creator-entry-title { font-size: 12px; font-weight: 700; color: var(--text2); }
+.btn-small { padding: 4px 10px; font-size: 11px; border-radius: 6px; }
+.form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+
+/* Performance table */
+.perf-table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+.perf-table th { padding: 10px 16px; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); background: var(--surface2); text-align: left; border-bottom: 1px solid var(--border); }
+.perf-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.perf-table tr:last-child td { border-bottom: none; }
+.perf-table .mono { font-family: var(--mono); }
+.rank-1 { color: #d97706; font-weight: 700; }
+.rank-2 { color: var(--text2); font-weight: 500; }
+.rank-3 { color: var(--text3); }
+
+/* Modal */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 100; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--surface); border-radius: 16px; padding: 2rem; width: 560px; max-width: 95vw; max-height: 90vh; overflow-y: auto; }
+.modal-title { font-size: 16px; font-weight: 700; margin-bottom: 1.5rem; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1.5rem; }
+
+/* Tabs */
+.tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
+.tab { padding: 8px 16px; font-size: 13px; font-weight: 500; color: var(--text3); cursor: pointer; border: none; background: none; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: var(--sans); }
+.tab.active { color: var(--text); border-bottom-color: var(--text); }
+
+/* Alert */
+.alert { padding: 10px 14px; border-radius: 8px; font-size: 12px; margin-bottom: 12px; }
+.alert-info { background: #dbeafe; color: #1e3a8a; }
+
+/* Budget tracker */
+.budget-tracker { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; }
+.budget-tracker-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: .5rem; gap: 16px; flex-wrap: wrap; }
+.budget-tracker-title { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--text3); margin-bottom: 6px; }
+.budget-nums { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.budget-used { font-family: var(--mono); font-size: 20px; font-weight: 500; color: var(--text); }
+.budget-slash { font-size: 15px; color: var(--text3); }
+.budget-total-disp { font-family: var(--mono); font-size: 15px; color: var(--text2); }
+.budget-pct-block { text-align: right; flex-shrink: 0; }
+.budget-pct { font-family: var(--mono); font-size: 28px; font-weight: 500; }
+.budget-remain { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.budget-input-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.budget-input-label { font-size: 12px; color: var(--text3); white-space: nowrap; }
+.budget-total-input { font-family: var(--mono); font-size: 13px; padding: 5px 10px; border: 1px solid var(--border2); border-radius: 8px; background: var(--surface); color: var(--text); width: 180px; }
+.budget-total-input:focus { outline: none; border-color: var(--text); }
+.progress-wrap { height: 10px; background: var(--surface2); border-radius: 99px; overflow: hidden; margin-top: 1rem; }
+.progress-fill { height: 100%; border-radius: 99px; transition: width .4s ease; }
+.p-safe { background: #16a34a; }
+.p-warn { background: #d97706; }
+.p-over { background: #dc2626; }
+.month-bars { margin-top: 1rem; display: flex; flex-direction: column; gap: 7px; }
+.mbar-row { display: flex; align-items: center; gap: 10px; }
+.mbar-label { font-size: 12px; color: var(--text2); width: 28px; flex-shrink: 0; }
+.mbar-track { flex: 1; height: 6px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+.mbar-fill { height: 100%; border-radius: 99px; }
+.mbar-val { font-family: var(--mono); font-size: 11px; color: var(--text3); width: 130px; text-align: right; flex-shrink: 0; }
+
+/* Responsive */
+@media(max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .metrics { grid-template-columns: 1fr 1fr; }
+  .month-head-right { gap: 12px; }
+}
+@media(max-width: 600px) {
+  .metrics { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div>
+      <div class="logo">SNS Ads<br><span>대시보드</span></div>
+    </div>
+    <nav class="nav">
+      <div class="sidebar-section">메뉴</div>
+      <button class="nav-item active" onclick="showPage(&#39;dashboard&#39;)">
+        <div class="nav-dot" style="background:#1a1917"></div> 전체 현황
+      </button>
+      <button class="nav-item" onclick="showPage(&#39;months&#39;)">
+        <div class="nav-dot" style="background:#2563eb"></div> 월별 관리
+      </button>
+      <button class="nav-item" onclick="showPage(&#39;performance&#39;)">
+        <div class="nav-dot" style="background:#16a34a"></div> 광고 성과
+      </button>
+    </nav>
+    <div style="margin-top:auto">
+      <div style="font-size:11px;color:var(--text3);line-height:1.6">
+        마지막 업데이트<br>
+        <span id="lastUpdated" style="color:var(--text2)">04. 16. 오전 10:46</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- Dashboard page -->
+    <div id="page-dashboard" class="page" style="display: block;">
+      <div class="page-header">
+        <div>
+          <div class="page-title">전체 현황</div>
+          <div class="page-sub">2026년 SNS 광고 예산 및 조회수 현황</div>
+        </div>
+        <button class="btn btn-primary" onclick="openAddMonth()">+ 월 추가</button>
+      </div>
+
+      <div class="budget-tracker" id="budgetTracker">
+        <div class="budget-tracker-top">
+          <div style="flex:1">
+            <div class="budget-tracker-title">예산 사용 현황</div>
+            <div class="budget-nums">
+              <span class="budget-used" id="btUsed">62,700,000원</span>
+              <span class="budget-slash">/</span>
+              <span class="budget-total-disp" id="btTotal">240,000,000원</span>
+            </div>
+            <div class="budget-input-row">
+              <span class="budget-input-label">연간 총 예산:</span>
+              <input class="budget-total-input" id="annualBudgetInput" type="text" placeholder="240,000,000" value="240,000,000" oninput="onBudgetInput(this.value)">
+              <span style="font-size:12px;color:var(--text3)">원</span>
+            </div>
+          </div>
+          <div class="budget-pct-block">
+            <div class="budget-pct" id="btPct" style="color: rgb(22, 163, 74);">26.1%</div>
+            <div class="budget-remain" id="btRemain">잔여 177,300,000원</div>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-fill p-safe" id="btBar" style="width: 26.1%;"></div>
+        </div>
+        <div class="month-bars" id="btMonthBars"><div class="mbar-row">
+        <div class="mbar-label">1월</div>
+        <div class="mbar-track"><div class="mbar-fill" style="width:9.4%;background:#3266ad"></div></div>
+        <div class="mbar-val">22,550,000원 (9.4%)</div>
+      </div><div class="mbar-row">
+        <div class="mbar-label">2월</div>
+        <div class="mbar-track"><div class="mbar-fill" style="width:8%;background:#1D9E75"></div></div>
+        <div class="mbar-val">19,250,000원 (8.0%)</div>
+      </div><div class="mbar-row">
+        <div class="mbar-label">3월</div>
+        <div class="mbar-track"><div class="mbar-fill" style="width:8.7%;background:#c13584"></div></div>
+        <div class="mbar-val">20,900,000원 (8.7%)</div>
+      </div></div>
+      </div>
+
+      <div class="metrics" id="metricsArea">
+    <div class="metric-card">
+      <div class="metric-label">총 광고 예산</div>
+      <div class="metric-value" style="font-size:16px">62,700,000원</div>
+      <div class="metric-sub">3개월 집행</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">총 조회수</div>
+      <div class="metric-value" style="font-size:16px">11,309,494회</div>
+      <div class="metric-sub">YT + TikTok 합산</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">평균 CPV</div>
+      <div class="metric-value" style="font-size:16px">₩5.54</div>
+      <div class="metric-sub">조회당 광고 비용</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">1만 뷰당 비용</div>
+      <div class="metric-value" style="font-size:16px">55,440원</div>
+      <div class="metric-sub">CPM 기준</div>
+    </div>
+  </div>
+
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">월별 요약</div>
+        </div>
+        <div id="monthSummaryCards">
+    <div class="month-block">
+      <button class="month-head" onclick="toggleMonth(&#39;msm1&#39;,&#39;mchevm1&#39;)">
+        <div class="month-head-left">
+          <div class="month-color" style="background:#3266ad"></div>
+          <div>
+            <div class="month-name">1월</div>
+            <div class="month-meta">크리에이터 3명</div>
+          </div>
+        </div>
+        <div class="month-head-right">
+          <div class="month-stat">
+            <div class="month-stat-val">22,550,000원</div>
+            <div class="month-stat-lbl">예산</div>
+          </div>
+          <div class="month-stat">
+            <div class="month-stat-val">1,798,227회</div>
+            <div class="month-stat-lbl">조회수</div>
+          </div>
+          <div class="month-stat">
+            <div class="month-stat-val">₩12.54</div>
+            <div class="month-stat-lbl">CPV</div>
+          </div>
+          <span class="chevron" id="mchevm1" style="transform: rotate(180deg);">▼</span>
+        </div>
+      </button>
+      <div class="month-body open" id="msm1" style="display: block;">
+        <table class="creator-table">
+          <tbody><tr>
+            <td class="col-head creator-col-name">크리에이터</td>
+            <td class="col-head creator-col-budget">예산</td>
+            <td class="col-head creator-col-views">조회수</td>
+            <td class="col-head">링크</td>
+          </tr>
+          
+          <tr>
+            <td class="creator-col-name">
+              <div class="creator-name">그냥필름</div>
+            </td>
+            <td class="creator-col-budget">
+              <div class="budget-display mono">19,800,000원</div>
+            </td>
+            <td class="creator-col-views">
+              <div class="views-grid">
+                
+                <div class="view-row">
+                  <span class="view-platform plat-yt">YT</span>
+                  <span class="view-result mono">647,455회</span>
+                </div>
+                <div class="view-row">
+                  <span class="view-platform plat-yt">YT</span>
+                  <span class="view-result mono">104,405회</span>
+                </div>
+                <div class="view-row">
+                  <span class="view-platform plat-ig">IG</span>
+                  <span class="view-result mono">801,000회</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="links-wrap">
+                <a class="link-chip lc-yt" href="https://www.youtube.com/watch?v=SXO6GPRaMdA" target="_blank">▶ YT 영상</a><a class="link-chip lc-yt" href="https://www.youtube.com/shorts/aqRmlw2zG5c" target="_blank">▶ YT Shorts</a><a class="link-chip lc-ig" href="https://www.instagram.com/reel/DUKmdcKkhJR/" target="_blank">◈ IG Reel</a>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="creator-col-name">
+              <div class="creator-name">보리와냥이</div>
+            </td>
+            <td class="creator-col-budget">
+              <div class="budget-display mono">1,430,000원</div>
+            </td>
+            <td class="creator-col-views">
+              <div class="views-grid">
+                
+                <div class="view-row">
+                  <span class="view-platform plat-yt">YT</span>
+                  <span class="view-result mono">53,274회</span>
+                </div>
+                <div class="view-row">
+                  <span class="view-platform plat-ig">IG</span>
+                  <span class="view-result mono">111,000회</span>
+                </div>
+                <div class="view-row">
+                  <span class="view-platform plat-tt">TT</span>
+                  <span class="view-result mono">14,400회</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="links-wrap">
+                <a class="link-chip lc-yt" href="https://www.youtube.com/shorts/L1i1rjcTRVs" target="_blank">▶ YT Shorts</a><a class="link-chip lc-ig" href="https://www.instagram.com/reel/DUKTyQCE2WZ/" target="_blank">◈ IG Reel</a><a class="link-chip lc-tt" href="https://www.tiktok.com/@cute.ai27/video/7601374124451122450" target="_blank">♪ TikTok</a>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="creator-col-name">
+              <div class="creator-name">할머니랑나</div>
+            </td>
+            <td class="creator-col-budget">
+              <div class="budget-display mono">1,320,000원</div>
+            </td>
+            <td class="creator-col-views">
+              <div class="views-grid">
+                
+                <div class="view-row">
+                  <span class="view-platform plat-yt">YT</span>
+                  <span class="view-result mono">66,693회</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="links-wrap">
+                <a class="link-chip lc-yt" href="https://www.youtube.com/shorts/FIbz_qtSt0c" target="_blank">▶ YT Shorts</a>
+              </div>
+            </td>
+          </tr>
+        </tbody></table>
+      </div>
+    </div>
+    <div class="month-block">
+      <button class="month-head" onclick="toggleMonth(&#39;msm2&#39;,&#39;mchevm2&#39;)">
+        <div class="month-head-left">
+          <div class="month-color" style="background:#1D9E75"></div>
+          <div>
+            <div class="month-name">2월</div>
+            <div class="month-meta">크리에이터 2명</div>
+          </div>
+        </div>
+        <div class="month-head-right">
+          <div class="month-stat">
+            <div class="month-stat-val">19,250,000원</div>
+            <div class="month-stat-lbl">예산</div>
+          </div>
+          <div class="month-stat">
+            <div class="month-stat-val">5,149,679회</div>
+            <div class="month-stat-lbl">조회수</div>
+          </div>
+          <div class="month-stat">
+            <div class="month-stat-val">₩3.74</div>
+            <div class="month-stat-lbl">CPV</div>
+          </div>
+          <span class="chevron" id="mchevm2" style="transform: rotate(180deg);">▼</span>
+        </div>
+      </button>
+      <div class="month-body open" id="msm2" style="display: block;">
+        <table class="creator-table">
+          <tbody><tr>
+            <td class="col-head creator-col-name">크리에이터</td>
+            <td class="col-head creator-col-budget">예산</td>
+            <td class="col-head creator-col-views">조회수</td>
+            <td class="col-head">링크</td>
+          </tr>
+          
+          <tr>
+            <td class="creator-col-name">
+              <div class="creator-name">수빙수</div>
+            </td>
+            <td class="creator-col-budget">
+              <div class="budget-display mono">13,200,000원</div>
+            </td>
+            <td class="creator-col-views">
+              <div class="views-grid">
+                
+                <div class="view-row">
+                  <span class="view-platform plat-yt">YT</span>
+                  <span class="view-result mono">74,392회</span>
+                </div>
+                <div class="view-row">
+                  <span class="view-platform plat-yt">YT</span>
+                  <span class="view-result mono">31,446회</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="links-wrap">
+                <a class="link-chip lc-yt" href="https://www.youtube.com/watch?v=gkIfmma2JvM&amp;t=235s" target="_blank">▶ YT 영상</a><a class="link-chip lc-yt" href="https://www.youtube.com/shorts/bfxlHkMW0ZA" target="_blank">▶ YT Shorts</a>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="creator-col-name">
+              <div class="creator-name">복득이</div>
+            </td>
+            <td class="creator-col-budget">
+              <div class="budget-display mono">6,050,000원</div>
+            </td>
+            <td class="creator-col-views">
+              <div class="views-grid">
+                
+                <div class="view-row">
+                  <span class="view-platform plat-yt">YT</span>
+                  <span class="view-result mono">1,859,841회</span>
+                </div>
+                <div class="view-row">
+                  <span class="view-platform plat-ig">IG</span>
+                  <span class="view-result mono">3,184,000회</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="links-wrap">
+                <a class="link-chip lc-yt" href="https://www.youtube.com/shorts/RsPZD5DczPA" target="_blank">▶ YT Shorts</a><a class="link-chip lc-ig" href="https://www.instagram.com/reel/DU-kcp-EUly/" target="_blank">◈ IG Reel</a>
+              </div>
+            </td>
+          </tr>
+        </tbody></table>
+      </div>
+    </div>
+    <div class="month-block">
+      <button class="month-head" onclick="toggleMonth(&#39;msm3&#39;,&#39;mchevm3&#39;)">
+        <div class="month-head-left">
+          <div class="month-color" style="background:#c13584"></div>
+          <div>
+            <div class="month-name">3월</div>
+            <div class="month-meta">크리에이터 1명</div>
+          </div>
+        </div>
+        <div class="month-head-right">
+          <div class="month-stat">
+            <div class="month-stat-val">20,900,000원</div>
+            <div class="month-stat-lbl">예산</div>
+          </div>
+          <div class="month-stat">
+            <div class="month-stat-val">4,361,588회</div>
+            <div class="month-stat-lbl">조회수</div>
+          </div>
+          <div class="month-stat">
+            <div class="month-stat-val">₩4.79</div>
+            <div class="month-stat-lbl">CPV</div>
+          </div>
+          <span class="chevron" id="mchevm3" style="transform: rotate(180deg);">▼</span>
+        </div>
+      </button>
+      <div class="month-body open" id="msm3" style="display: block;">
+        <table class="creator-table">
+          <tbody><tr>
+            <td class="col-head creator-col-name">크리에이터</td>
+            <td class="col-head creator-col-budget">예산</td>
+            <td class="col-head creator-col-views">조회수</td>
+            <td class="col-head">링크</td>
+          </tr>
+          
+          <tr>
+            <td class="creator-col-name">
+              <div class="creator-name">한스</div>
+            </td>
+            <td class="creator-col-budget">
+              <div class="budget-display mono">20,900,000원</div>
+            </td>
+            <td class="creator-col-views">
+              <div class="views-grid">
+                
+                <div class="view-row">
+                  <span class="view-platform plat-yt">YT</span>
+                  <span class="view-result mono">326,324회</span>
+                </div>
+                <div class="view-row">
+                  <span class="view-platform plat-yt">YT</span>
+                  <span class="view-result mono">1,001,864회</span>
+                </div>
+                <div class="view-row">
+                  <span class="view-platform plat-ig">IG</span>
+                  <span class="view-result mono">2,857,000회</span>
+                </div>
+                <div class="view-row">
+                  <span class="view-platform plat-tt">TT</span>
+                  <span class="view-result mono">176,400회</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="links-wrap">
+                <a class="link-chip lc-yt" href="https://www.youtube.com/watch?v=wTWhS5l6KH4&amp;t=183s" target="_blank">▶ YT 영상</a><a class="link-chip lc-yt" href="https://www.youtube.com/shorts/a4M4s78JXAg" target="_blank">▶ YT Shorts</a><a class="link-chip lc-ig" href="https://www.instagram.com/reel/DV0x9v6jo6U/" target="_blank">◈ IG Reel</a><a class="link-chip lc-tt" href="https://www.tiktok.com/@hans.daily/video/7616718596625976583" target="_blank">♪ TikTok</a>
+              </div>
+            </td>
+          </tr>
+        </tbody></table>
+      </div>
+    </div></div>
+      </div>
+    </div>
+
+    <!-- Months page -->
+    <div id="page-months" class="page" style="display: none;">
+      <div class="page-header">
+        <div>
+          <div class="page-title">월별 관리</div>
+          <div class="page-sub">크리에이터별 예산 및 조회수 입력</div>
+        </div>
+        <button class="btn btn-primary" onclick="openAddMonth()">+ 월 추가</button>
+      </div>
+      <div class="alert alert-info">조회수를 입력하면 광고 성과가 자동으로 계산됩니다.</div>
+      <div id="monthDetailBlocks">
+    <div class="month-block">
+      <button class="month-head" onclick="toggleMonth(&#39;mdm1&#39;,&#39;mdchevm1&#39;)">
+        <div class="month-head-left">
+          <div class="month-color" style="background:#3266ad"></div>
+          <div>
+            <div class="month-name">1월</div>
+            <div class="month-meta">크리에이터 3명 · 예산 22,550,000원</div>
+          </div>
+        </div>
+        <div class="month-head-right">
+          <div class="month-stat">
+            <div class="month-stat-val">1,798,227회</div>
+            <div class="month-stat-lbl">총 조회수</div>
+          </div>
+          <span class="chevron" id="mdchevm1" style="transform:rotate(180deg)">▼</span>
+        </div>
+      </button>
+      <div class="month-body open" id="mdm1">
+        <table class="creator-table">
+          <tbody><tr>
+            <td class="col-head" style="width:130px">크리에이터</td>
+            <td class="col-head" style="width:180px">예산</td>
+            <td class="col-head">조회수 입력</td>
+            <td class="col-head">링크</td>
+          </tr>
+          
+          <tr>
+            <td>
+              <div class="creator-name">그냥필름</div>
+            </td>
+            <td>
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <div class="budget-display mono" id="bdisplay_m1_0">19,800,000원</div>
+                <input class="view-input" id="binput_m1_0" value="19800000" style="display:none;width:140px" onchange="saveBudget(&#39;m1&#39;,0,this.value)" onblur="toggleBudgetEdit(&#39;m1&#39;,0,false)">
+                <button class="btn btn-small" id="beditbtn_m1_0" onclick="toggleBudgetEdit(&#39;m1&#39;,0,true)" style="width:fit-content;font-size:11px;padding:3px 8px">수정</button>
+              </div>
+            </td>
+            <td>
+              <div class="views-grid">
+                
+                <div class="view-row">
+                  <span class="view-platform plat-yt">YT</span>
+                  <input class="view-input" value="647455" placeholder="조회수 입력" onchange="saveViews(&#39;m1&#39;,0,0,this.value)" title="YT 영상">
+                  <span class="view-result">647,455회</span>
+                </div>
+                <div class="view-row">
+                  <span class="view-platform plat-yt">YT</span>
+                  <input class="view-input" value="104405" placeholder="조회수 입력" onchange="saveViews(&#39;m1&#39;,0,1,this.value)" title="YT Shorts">
+                  <span class="view-result">104,405회</span>
+                </div>
+                <div class="view-row">
+                  <span class="view-platform plat-ig">IG</span>
+                  <input class="view-input" value="801000" placeholder="조회수 입력" onchange="saveViews(&#39;m1&#39;,0,2,this.value)" title="IG Reel">
+                  <span class="view-result">801,000회</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="links-wrap">
+                <a class="link-chip lc-yt" href="https://www.youtube.com/watch?v=SXO6GPRaMdA" target="_blank">▶ YT 영상</a><a class="link-chip lc-yt" href="https://www.youtube.com/shorts/aqRmlw2zG5c" target="_blank">▶ YT Shorts</a><a class="link-chip lc-ig" href="https://www.instagram.com/reel/DUKmdcKkhJR/" target="_blank">◈ IG Reel</a>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="creator-name">보리와냥이</div>
+            </td>
+            <td>
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <div class="budget-display mono" id="bdisplay_m1_1">1,430,000원</div>
+                <input class="view-input" id="binput_m1_1" value="1430000" style="display:none;width:140px" onchange="saveBudget(&#39;m1&#39;,1,this.value)" onblur="toggleBudgetEdit(&#39;m1&#39;,1,false)">
+                <button class="btn btn-small" id="beditbtn_m1_1" onclick="toggleBudgetEdit(&#39;m1&#39;,1,true)" style="width:fit-content;font-size:11px;padding:3px 8px">수정</button>
+              </div>
+            </td>
+            <td>
+              <div class="views-grid">
+                
+                <div class="view-row">
+                  <span class="view-platform plat-yt">YT</span>
+                  <input class="view-input" value="53274" placeholder="조회수 입력" onchange="saveViews(&#39;m1&#39;,1,0,this.value)" title="YT Shorts">
+                  <span class="view-result">53,274회</span>
+                </div>
+                <div class="view-row">
+                  <span class="view-platform plat-ig">IG</span>
+                  <input class="view-input" value="111000" placeholder="조회수 입력" onchange="saveViews(&#39;m1&#39;,1,1,this.value)" title="IG Reel">
+                  <span class="view-result">111,000회</span>
+                </div>
+                <div class="view-row">
+                  <span class="view-platform plat-tt">TT</span>
+                  <input class="view-input" value="14400" placeholder="조회수 입력" onchange="saveViews(&#39;m1&#39;,1,2,this.value)" title="TikTok">
+                  <span class="view-result">14,400회</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="links-wrap">
+                <a class="link-chip lc-yt" href="https://www.youtube.com/shorts/L1i1rjcTRVs" target="_blank">▶ YT Shorts</a><a class="link-chip lc-ig" href="https://www.instagram.com/reel/DUKTyQCE2WZ/" target="_blank">◈ IG Reel</a><a class="link-chip lc-tt" href="https://www.tiktok.com/@cute.ai27/video/7601374124451122450" target="_blank">♪ TikTok</a>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="creator-name">할머니랑나</div>
+            </td>
+            <td>
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <div class="budget-display mono" id="bdisplay_m1_2">1,320,000원</div>
+                <input class="view-input" id="binput_m1_2" value="1320000" style="display:none;width:140px" onchange="saveBudget(&#39;m1&#39;,2,this.value)" onblur="toggleBudgetEdit(&#39;m1&#39;,2,false)">
+                <button class="btn btn-small" id="beditbtn_m1_2" onclick="toggleBudgetEdit(&#39;m1&#39;,2,true)" style="width:fit-content;font-size:11px;padding:3px 8px">수정</button>
+              </div>
+            </td>
+            <td>
+              <div class="views-grid">
+                
+                <div class="view-row">
+                  <span class="view-platform plat-yt">YT</span>
+                  <input class="view-input" value="66693" placeholder="조회수 입력" onchange="saveViews(&#39;m1&#39;,2,0,this.value)" title="YT Shorts">
+                  <span class="view-result">66,693회</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="links-wrap">
+                <a class="link-chip lc-yt" href="https://www.youtube.com/shorts/FIbz_qtSt0c" target="_blank">▶ YT Shorts</a>
+              </div>
+            </td>
+          </tr>
+        </tbody></table>
+      </div>
+    </div>
+    <div class="month-block">
+      <button class="month-head" onclick="toggleMonth(&#39;mdm2&#39;,&#39;mdchevm2&#39;)">
+        <div class="month-head-left">
+          <div class="month-color" style="background:#1D9E75"></div>
+          <div>
+            <div class="month-name">2월</div>
+            <div class="month-meta">크리에이터 2명 · 예산 19,250,000원</div>
+          </div>
+        </div>
+        <div class="month-head-right">
+          <div class="month-stat">
+            <div class="month-stat-val">5,149,679회</div>
+            <div class="month-stat-lbl">총 조회수</div>
+          </div>
+          <span class="chevron" id="mdchevm2" style="transform:rotate(180deg)">▼</span>
+        </div>
+      </button>
+      <div class="month-body open" id="mdm2">
+        <table class="creator-table">
+          <tbody><tr>
+            <td class="col-head" style="width:130px">크리에이터</td>
+            <td class="col-head" style="width:180px">예산</td>
+            <td class="col-head">조회수 입력</td>
+            <td class="col-head">링크</td>
+          </tr>
+          
+          <tr>
+            <td>
+              <div class="creator-name">수빙수</div>
+            </td>
+            <td>
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <div class="budget-display mono" id="bdisplay_m2_0">13,200,000원</div>
+                <input class="view-input" id="binput_m2_0" value="13200000" style="display:none;width:140px" onchange="saveBudget(&#39;m2&#39;,0,this.value)" onblur="toggleBudgetEdit(&#39;m2&#39;,0,false)">
+                <button class="btn btn-small" id="beditbtn_m2_0" onclick="toggleBudgetEdit(&#39;m2&#39;,0,true)" style="width:fit-content;font-size:11px;padding:3px 8px">수정</button>
+              </div>
+            </td>
+            <td>
+              <div class="views-grid">
+                
+                <div class="view-row">
+                  <span class="view-platform plat-yt">YT</span>
+                  <input class="view-input" value="74392" placeholder="조회수 입력" onchange="saveViews(&#39;m2&#39;,0,0,this.value)" title="YT 영상">
+                  <span class="view-result">74,392회</span>
+                </div>
+                <div class="view-row">
+                  <span class="view-platform plat-yt">YT</span>
+                  <input class="view-input" value="31446" placeholder="조회수 입력" onchange="saveViews(&#39;m2&#39;,0,1,this.value)" title="YT Shorts">
+                  <span class="view-result">31,446회</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="links-wrap">
+                <a class="link-chip lc-yt" href="https://www.youtube.com/watch?v=gkIfmma2JvM&amp;t=235s" target="_blank">▶ YT 영상</a><a class="link-chip lc-yt" href="https://www.youtube.com/shorts/bfxlHkMW0ZA" target="_blank">▶ YT Shorts</a>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="creator-name">복득이</div>
+            </td>
+            <td>
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <div class="budget-display mono" id="bdisplay_m2_1">6,050,000원</div>
+                <input class="view-input" id="binput_m2_1" value="6050000" style="display:none;width:140px" onchange="saveBudget(&#39;m2&#39;,1,this.value)" onblur="toggleBudgetEdit(&#39;m2&#39;,1,false)">
+                <button class="btn btn-small" id="beditbtn_m2_1" onclick="toggleBudgetEdit(&#39;m2&#39;,1,true)" style="width:fit-content;font-size:11px;padding:3px 8px">수정</button>
+              </div>
+            </td>
+            <td>
+              <div class="views-grid">
+                
+                <div class="view-row">
+                  <span class="view-platform plat-yt">YT</span>
+                  <input class="view-input" value="1859841" placeholder="조회수 입력" onchange="saveViews(&#39;m2&#39;,1,0,this.value)" title="YT Shorts">
+                  <span class="view-result">1,859,841회</span>
+                </div>
+                <div class="view-row">
+                  <span class="view-platform plat-ig">IG</span>
+                  <input class="view-input" value="3184000" placeholder="조회수 입력" onchange="saveViews(&#39;m2&#39;,1,1,this.value)" title="IG Reel">
+                  <span class="view-result">3,184,000회</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="links-wrap">
+                <a class="link-chip lc-yt" href="https://www.youtube.com/shorts/RsPZD5DczPA" target="_blank">▶ YT Shorts</a><a class="link-chip lc-ig" href="https://www.instagram.com/reel/DU-kcp-EUly/" target="_blank">◈ IG Reel</a>
+              </div>
+            </td>
+          </tr>
+        </tbody></table>
+      </div>
+    </div>
+    <div class="month-block">
+      <button class="month-head" onclick="toggleMonth(&#39;mdm3&#39;,&#39;mdchevm3&#39;)">
+        <div class="month-head-left">
+          <div class="month-color" style="background:#c13584"></div>
+          <div>
+            <div class="month-name">3월</div>
+            <div class="month-meta">크리에이터 1명 · 예산 20,900,000원</div>
+          </div>
+        </div>
+        <div class="month-head-right">
+          <div class="month-stat">
+            <div class="month-stat-val">4,361,588회</div>
+            <div class="month-stat-lbl">총 조회수</div>
+          </div>
+          <span class="chevron" id="mdchevm3" style="transform:rotate(180deg)">▼</span>
+        </div>
+      </button>
+      <div class="month-body open" id="mdm3">
+        <table class="creator-table">
+          <tbody><tr>
+            <td class="col-head" style="width:130px">크리에이터</td>
+            <td class="col-head" style="width:180px">예산</td>
+            <td class="col-head">조회수 입력</td>
+            <td class="col-head">링크</td>
+          </tr>
+          
+          <tr>
+            <td>
+              <div class="creator-name">한스</div>
+            </td>
+            <td>
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <div class="budget-display mono" id="bdisplay_m3_0">20,900,000원</div>
+                <input class="view-input" id="binput_m3_0" value="20900000" style="display:none;width:140px" onchange="saveBudget(&#39;m3&#39;,0,this.value)" onblur="toggleBudgetEdit(&#39;m3&#39;,0,false)">
+                <button class="btn btn-small" id="beditbtn_m3_0" onclick="toggleBudgetEdit(&#39;m3&#39;,0,true)" style="width:fit-content;font-size:11px;padding:3px 8px">수정</button>
+              </div>
+            </td>
+            <td>
+              <div class="views-grid">
+                
+                <div class="view-row">
+                  <span class="view-platform plat-yt">YT</span>
+                  <input class="view-input" value="326324" placeholder="조회수 입력" onchange="saveViews(&#39;m3&#39;,0,0,this.value)" title="YT 영상">
+                  <span class="view-result">326,324회</span>
+                </div>
+                <div class="view-row">
+                  <span class="view-platform plat-yt">YT</span>
+                  <input class="view-input" value="1001864" placeholder="조회수 입력" onchange="saveViews(&#39;m3&#39;,0,1,this.value)" title="YT Shorts">
+                  <span class="view-result">1,001,864회</span>
+                </div>
+                <div class="view-row">
+                  <span class="view-platform plat-ig">IG</span>
+                  <input class="view-input" value="2857000" placeholder="조회수 입력" onchange="saveViews(&#39;m3&#39;,0,2,this.value)" title="IG Reel">
+                  <span class="view-result">2,857,000회</span>
+                </div>
+                <div class="view-row">
+                  <span class="view-platform plat-tt">TT</span>
+                  <input class="view-input" value="176400" placeholder="조회수 입력" onchange="saveViews(&#39;m3&#39;,0,3,this.value)" title="TikTok">
+                  <span class="view-result">176,400회</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="links-wrap">
+                <a class="link-chip lc-yt" href="https://www.youtube.com/watch?v=wTWhS5l6KH4&amp;t=183s" target="_blank">▶ YT 영상</a><a class="link-chip lc-yt" href="https://www.youtube.com/shorts/a4M4s78JXAg" target="_blank">▶ YT Shorts</a><a class="link-chip lc-ig" href="https://www.instagram.com/reel/DV0x9v6jo6U/" target="_blank">◈ IG Reel</a><a class="link-chip lc-tt" href="https://www.tiktok.com/@hans.daily/video/7616718596625976583" target="_blank">♪ TikTok</a>
+              </div>
+            </td>
+          </tr>
+        </tbody></table>
+      </div>
+    </div></div>
+    </div>
+
+    <!-- Performance page -->
+    <div id="page-performance" class="page" style="display:none">
+      <div class="page-header">
+        <div>
+          <div class="page-title">광고 성과</div>
+          <div class="page-sub">크리에이터별 ROI 및 효율 분석</div>
+        </div>
+      </div>
+      <div class="metrics" id="perfMetrics">
+    <div class="metric-card">
+      <div class="metric-label">평균 CPV</div>
+      <div class="metric-value" style="font-size:16px">₩5.54</div>
+      <div class="metric-sub">조회 1회당 비용</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">1만뷰 비용</div>
+      <div class="metric-value" style="font-size:16px">55,440원</div>
+      <div class="metric-sub">CPM 기준</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">최고 성과 월</div>
+      <div class="metric-value" style="font-size:16px">2월</div>
+      <div class="metric-sub">조회수 기준</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">최고 ROI 크리에이터</div>
+      <div class="metric-value" style="font-size:15px">복득이</div>
+      <div class="metric-sub">CPV ₩1.20</div>
+    </div>
+  </div>
+      <div class="section">
+        <div class="section-header"><div class="section-title">크리에이터별 성과 순위</div></div>
+        <table class="perf-table" id="perfTable">
+          <thead>
+            <tr>
+              <th>순위</th>
+              <th>크리에이터</th>
+              <th>월</th>
+              <th>예산</th>
+              <th>총 조회수</th>
+              <th>CPV (조회당)</th>
+              <th>1만뷰당 비용</th>
+            </tr>
+          </thead>
+          <tbody id="perfTableBody"><tr>
+      <td class="rank-1 mono">1</td>
+      <td><strong>복득이</strong></td>
+      <td>2월</td>
+      <td class="mono">6,050,000원</td>
+      <td class="mono">5,043,841회</td>
+      <td class="mono rank-1">₩1.20</td>
+      <td class="mono">11,995원</td>
+    </tr><tr>
+      <td class="rank-2 mono">2</td>
+      <td><strong>한스</strong></td>
+      <td>3월</td>
+      <td class="mono">20,900,000원</td>
+      <td class="mono">4,361,588회</td>
+      <td class="mono rank-2">₩4.79</td>
+      <td class="mono">47,918원</td>
+    </tr><tr>
+      <td class="rank-3 mono">3</td>
+      <td><strong>보리와냥이</strong></td>
+      <td>1월</td>
+      <td class="mono">1,430,000원</td>
+      <td class="mono">178,674회</td>
+      <td class="mono rank-3">₩8.00</td>
+      <td class="mono">80,034원</td>
+    </tr><tr>
+      <td class=" mono">4</td>
+      <td><strong>그냥필름</strong></td>
+      <td>1월</td>
+      <td class="mono">19,800,000원</td>
+      <td class="mono">1,552,860회</td>
+      <td class="mono ">₩12.75</td>
+      <td class="mono">127,507원</td>
+    </tr><tr>
+      <td class=" mono">5</td>
+      <td><strong>할머니랑나</strong></td>
+      <td>1월</td>
+      <td class="mono">1,320,000원</td>
+      <td class="mono">66,693회</td>
+      <td class="mono ">₩19.79</td>
+      <td class="mono">197,922원</td>
+    </tr><tr>
+      <td class=" mono">6</td>
+      <td><strong>수빙수</strong></td>
+      <td>2월</td>
+      <td class="mono">13,200,000원</td>
+      <td class="mono">105,838회</td>
+      <td class="mono ">₩124.72</td>
+      <td class="mono">1,247,189원</td>
+    </tr></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add Month Modal -->
+<div class="modal-overlay" id="addMonthModal">
+  <div class="modal">
+    <div class="modal-title">새 월 추가</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">월 (예: 4월)</label>
+        <input class="form-input" id="newMonthName" placeholder="4월">
+      </div>
+      <div class="form-group">
+        <label class="form-label">월 색상</label>
+        <input type="color" class="form-input" id="newMonthColor" value="#7c3aed" style="height:40px;padding:4px;">
+      </div>
+    </div>
+
+    <div style="margin-bottom:8px;font-size:12px;font-weight:700;color:var(--text2)">크리에이터</div>
+    <div id="newCreatorList"></div>
+    <button class="btn btn-small" onclick="addCreatorField()" style="margin-bottom:12px">+ 크리에이터 추가</button>
+
+    <div class="modal-actions">
+      <button class="btn" onclick="closeAddMonth()">취소</button>
+      <button class="btn btn-primary" onclick="saveNewMonth()">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PLATFORM_ICONS = { yt: '▶', ig: '◈', tt: '♪' };
+const PLATFORM_LABELS = { yt: 'YouTube', ig: 'Instagram', tt: 'TikTok' };
+
+let data = {
+  months: [
+    {
+      id: 'm1', name: '1월', color: '#3266ad',
+      creators: [
+        { id: 'c1', name: '그냥필름', budget: 19800000,
+          links: [
+            { platform: 'yt', label: 'YT 영상', url: 'https://www.youtube.com/watch?v=SXO6GPRaMdA', views: 647455 },
+            { platform: 'yt', label: 'YT Shorts', url: 'https://www.youtube.com/shorts/aqRmlw2zG5c', views: 104405 },
+            { platform: 'ig', label: 'IG Reel', url: 'https://www.instagram.com/reel/DUKmdcKkhJR/', views: 0 }
+          ]
+        },
+        { id: 'c2', name: '보리와냥이', budget: 1430000,
+          links: [
+            { platform: 'yt', label: 'YT Shorts', url: 'https://www.youtube.com/shorts/L1i1rjcTRVs', views: 53274 },
+            { platform: 'ig', label: 'IG Reel', url: 'https://www.instagram.com/reel/DUKTyQCE2WZ/', views: 0 },
+            { platform: 'tt', label: 'TikTok', url: 'https://www.tiktok.com/@cute.ai27/video/7601374124451122450', views: 0 }
+          ]
+        },
+        { id: 'c3', name: '할머니랑나', budget: 1320000,
+          links: [
+            { platform: 'yt', label: 'YT Shorts', url: 'https://www.youtube.com/shorts/FIbz_qtSt0c', views: 66693 }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'm2', name: '2월', color: '#1D9E75',
+      creators: [
+        { id: 'c4', name: '수빙수', budget: 13200000,
+          links: [
+            { platform: 'yt', label: 'YT 영상', url: 'https://www.youtube.com/watch?v=gkIfmma2JvM&t=235s', views: 74392 },
+            { platform: 'yt', label: 'YT Shorts', url: 'https://www.youtube.com/shorts/bfxlHkMW0ZA', views: 31446 }
+          ]
+        },
+        { id: 'c5', name: '복득이', budget: 6050000,
+          links: [
+            { platform: 'yt', label: 'YT Shorts', url: 'https://www.youtube.com/shorts/RsPZD5DczPA', views: 1859841 },
+            { platform: 'ig', label: 'IG Reel', url: 'https://www.instagram.com/reel/DU-kcp-EUly/', views: 0 }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'm3', name: '3월', color: '#c13584',
+      creators: [
+        { id: 'c6', name: '한스', budget: 20900000,
+          links: [
+            { platform: 'yt', label: 'YT 영상', url: 'https://www.youtube.com/watch?v=wTWhS5l6KH4&t=183s', views: 326324 },
+            { platform: 'yt', label: 'YT Shorts', url: 'https://www.youtube.com/shorts/a4M4s78JXAg', views: 1001864 },
+            { platform: 'ig', label: 'IG Reel', url: 'https://www.instagram.com/reel/DV0x9v6jo6U/', views: 0 },
+            { platform: 'tt', label: 'TikTok', url: 'https://www.tiktok.com/@hans.daily/video/7616718596625976583', views: 0 }
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+function fmtNum(n) {
+  if (!n) return '-';
+  return n.toLocaleString('ko-KR') + '원';
+}
+function fmtViews(n) {
+  if (!n || n === 0) return null;
+  if (n >= 100000000) return (n/100000000).toFixed(1) + '억 회';
+  if (n >= 10000) return Math.round(n/10000).toLocaleString() + '만 회';
+  return n.toLocaleString() + '회';
+}
+function totalBudget() {
+  return data.months.reduce((s,m) => s + m.creators.reduce((ss,c) => ss + c.budget, 0), 0);
+}
+function totalViews() {
+  return data.months.reduce((s,m) => s + m.creators.reduce((ss,c) => ss + c.links.reduce((sss,l) => sss + (l.views||0), 0), 0), 0);
+}
+function creatorViews(c) {
+  return c.links.reduce((s,l) => s + (l.views||0), 0);
+}
+function save() {
+  document.getElementById('lastUpdated').textContent = new Date().toLocaleString('ko-KR', {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+}
+
+function renderMetrics() {
+  const budget = totalBudget();
+  const views = totalViews();
+  const cpv = views > 0 ? (budget / views) : 0;
+  const cpm = views > 0 ? Math.round(budget / (views / 10000)) : 0;
+
+  document.getElementById('metricsArea').innerHTML = `
+    <div class="metric-card">
+      <div class="metric-label">총 광고 예산</div>
+      <div class="metric-value" style="font-size:16px">${budget.toLocaleString('ko-KR')}원</div>
+      <div class="metric-sub">${data.months.length}개월 집행</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">총 조회수</div>
+      <div class="metric-value" style="font-size:16px">${views > 0 ? views.toLocaleString('ko-KR') + '회' : '-'}</div>
+      <div class="metric-sub">YT + TikTok 합산</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">평균 CPV</div>
+      <div class="metric-value" style="font-size:16px">${views > 0 ? '₩' + cpv.toFixed(2) : '-'}</div>
+      <div class="metric-sub">조회당 광고 비용</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">1만 뷰당 비용</div>
+      <div class="metric-value" style="font-size:16px">${views > 0 ? cpm.toLocaleString('ko-KR') + '원' : '-'}</div>
+      <div class="metric-sub">CPM 기준</div>
+    </div>
+  `;
+}
+
+function renderMonthSummary() {
+  const el = document.getElementById('monthSummaryCards');
+  el.innerHTML = data.months.map(m => {
+    const budget = m.creators.reduce((s,c) => s + c.budget, 0);
+    const views = m.creators.reduce((s,c) => s + creatorViews(c), 0);
+    const cpv = views > 0 ? (budget / views).toFixed(2) : '-';
+    return `
+    <div class="month-block">
+      <button class="month-head" onclick="toggleMonth('ms${m.id}','mchev${m.id}')">
+        <div class="month-head-left">
+          <div class="month-color" style="background:${m.color}"></div>
+          <div>
+            <div class="month-name">${m.name}</div>
+            <div class="month-meta">크리에이터 ${m.creators.length}명</div>
+          </div>
+        </div>
+        <div class="month-head-right">
+          <div class="month-stat">
+            <div class="month-stat-val">${budget.toLocaleString('ko-KR')}원</div>
+            <div class="month-stat-lbl">예산</div>
+          </div>
+          <div class="month-stat">
+            <div class="month-stat-val">${views > 0 ? views.toLocaleString('ko-KR') + '회' : '-'}</div>
+            <div class="month-stat-lbl">조회수</div>
+          </div>
+          <div class="month-stat">
+            <div class="month-stat-val">${views > 0 ? '₩' + cpv : '-'}</div>
+            <div class="month-stat-lbl">CPV</div>
+          </div>
+          <span class="chevron" id="mchev${m.id}" style="transform:rotate(0deg)">▼</span>
+        </div>
+      </button>
+      <div class="month-body" id="ms${m.id}">
+        <table class="creator-table">
+          <tr>
+            <td class="col-head creator-col-name">크리에이터</td>
+            <td class="col-head creator-col-budget">예산</td>
+            <td class="col-head creator-col-views">조회수</td>
+            <td class="col-head">링크</td>
+          </tr>
+          ${m.creators.map(c => `
+          <tr>
+            <td class="creator-col-name">
+              <div class="creator-name">${c.name}</div>
+            </td>
+            <td class="creator-col-budget">
+              <div class="budget-display mono">${c.budget.toLocaleString('ko-KR')}원</div>
+            </td>
+            <td class="creator-col-views">
+              <div class="views-grid">
+                ${c.links.map(l => `
+                <div class="view-row">
+                  <span class="view-platform plat-${l.platform}">${l.platform.toUpperCase()}</span>
+                  <span class="view-result mono">${l.views > 0 ? l.views.toLocaleString('ko-KR') + '회' : '-'}</span>
+                </div>`).join('')}
+              </div>
+            </td>
+            <td>
+              <div class="links-wrap">
+                ${c.links.map(l => `<a class="link-chip lc-${l.platform}" href="${l.url}" target="_blank">${PLATFORM_ICONS[l.platform]} ${l.label}</a>`).join('')}
+              </div>
+            </td>
+          </tr>`).join('')}
+        </table>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderMonthDetail() {
+  const el = document.getElementById('monthDetailBlocks');
+  el.innerHTML = data.months.map(m => {
+    const budget = m.creators.reduce((s,c) => s + c.budget, 0);
+    const views = m.creators.reduce((s,c) => s + creatorViews(c), 0);
+    return `
+    <div class="month-block">
+      <button class="month-head" onclick="toggleMonth('md${m.id}','mdchev${m.id}')">
+        <div class="month-head-left">
+          <div class="month-color" style="background:${m.color}"></div>
+          <div>
+            <div class="month-name">${m.name}</div>
+            <div class="month-meta">크리에이터 ${m.creators.length}명 · 예산 ${budget.toLocaleString('ko-KR')}원</div>
+          </div>
+        </div>
+        <div class="month-head-right">
+          <div class="month-stat">
+            <div class="month-stat-val">${views > 0 ? views.toLocaleString('ko-KR') + '회' : '미입력'}</div>
+            <div class="month-stat-lbl">총 조회수</div>
+          </div>
+          <span class="chevron" id="mdchev${m.id}" style="transform:rotate(180deg)">▼</span>
+        </div>
+      </button>
+      <div class="month-body open" id="md${m.id}">
+        <table class="creator-table">
+          <tr>
+            <td class="col-head" style="width:130px">크리에이터</td>
+            <td class="col-head" style="width:180px">예산</td>
+            <td class="col-head">조회수 입력</td>
+            <td class="col-head">링크</td>
+          </tr>
+          ${m.creators.map((c,ci) => `
+          <tr>
+            <td>
+              <div class="creator-name">${c.name}</div>
+            </td>
+            <td>
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <div class="budget-display mono" id="bdisplay_${m.id}_${ci}">${c.budget.toLocaleString('ko-KR')}원</div>
+                <input class="view-input" id="binput_${m.id}_${ci}" value="${c.budget}" style="display:none;width:140px" 
+                  onchange="saveBudget('${m.id}',${ci},this.value)" onblur="toggleBudgetEdit('${m.id}',${ci},false)">
+                <button class="btn btn-small" id="beditbtn_${m.id}_${ci}" onclick="toggleBudgetEdit('${m.id}',${ci},true)" style="width:fit-content;font-size:11px;padding:3px 8px">수정</button>
+              </div>
+            </td>
+            <td>
+              <div class="views-grid">
+                ${c.links.map((l,li) => `
+                <div class="view-row">
+                  <span class="view-platform plat-${l.platform}">${l.platform.toUpperCase()}</span>
+                  <input class="view-input" 
+                    value="${l.views > 0 ? l.views : ''}" 
+                    placeholder="조회수 입력"
+                    onchange="saveViews('${m.id}',${ci},${li},this.value)"
+                    title="${l.label}">
+                  ${l.views > 0 ? `<span class="view-result">${l.views.toLocaleString('ko-KR')}회</span>` : ''}
+                </div>`).join('')}
+              </div>
+            </td>
+            <td>
+              <div class="links-wrap">
+                ${c.links.map(l => `<a class="link-chip lc-${l.platform}" href="${l.url}" target="_blank">${PLATFORM_ICONS[l.platform]} ${l.label}</a>`).join('')}
+              </div>
+            </td>
+          </tr>`).join('')}
+        </table>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderPerformance() {
+  const budget = totalBudget();
+  const views = totalViews();
+  const cpv = views > 0 ? (budget / views).toFixed(2) : '-';
+  const cpm = views > 0 ? Math.round(budget / (views / 10000)).toLocaleString('ko-KR') + '원' : '-';
+
+  // Best creator by ROI
+  let allCreators = [];
+  data.months.forEach(m => {
+    m.creators.forEach(c => {
+      const v = creatorViews(c);
+      allCreators.push({ name: c.name, month: m.name, budget: c.budget, views: v, cpv: v > 0 ? c.budget/v : Infinity });
+    });
+  });
+  allCreators.sort((a,b) => a.cpv - b.cpv);
+
+  const bestCreator = allCreators.find(c => c.views > 0);
+  const bestMonth = (() => {
+    let best = null, bestV = 0;
+    data.months.forEach(m => {
+      const v = m.creators.reduce((s,c) => s + creatorViews(c), 0);
+      if (v > bestV) { bestV = v; best = m.name; }
+    });
+    return best || '-';
+  })();
+
+  document.getElementById('perfMetrics').innerHTML = `
+    <div class="metric-card">
+      <div class="metric-label">평균 CPV</div>
+      <div class="metric-value" style="font-size:16px">${views > 0 ? '₩' + cpv : '-'}</div>
+      <div class="metric-sub">조회 1회당 비용</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">1만뷰 비용</div>
+      <div class="metric-value" style="font-size:16px">${cpm}</div>
+      <div class="metric-sub">CPM 기준</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">최고 성과 월</div>
+      <div class="metric-value" style="font-size:16px">${bestMonth}</div>
+      <div class="metric-sub">조회수 기준</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">최고 ROI 크리에이터</div>
+      <div class="metric-value" style="font-size:15px">${bestCreator ? bestCreator.name : '-'}</div>
+      <div class="metric-sub">${bestCreator && bestCreator.views > 0 ? 'CPV ₩' + bestCreator.cpv.toFixed(2) : ''}</div>
+    </div>
+  `;
+
+  const tbody = document.getElementById('perfTableBody');
+  tbody.innerHTML = allCreators.map((c, i) => {
+    const rankClass = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : '';
+    return `<tr>
+      <td class="${rankClass} mono">${i+1}</td>
+      <td><strong>${c.name}</strong></td>
+      <td>${c.month}</td>
+      <td class="mono">${c.budget.toLocaleString('ko-KR')}원</td>
+      <td class="mono">${c.views > 0 ? c.views.toLocaleString('ko-KR') + '회' : '미입력'}</td>
+      <td class="mono ${rankClass}">${c.views > 0 ? '₩' + c.cpv.toFixed(2) : '-'}</td>
+      <td class="mono">${c.views > 0 ? Math.round(c.budget/(c.views/10000)).toLocaleString('ko-KR') + '원' : '-'}</td>
+    </tr>`;
+  }).join('');
+}
+
+let annualBudget = 240000000;
+
+function onBudgetInput(val) {
+  const n = parseInt(val.replace(/[^0-9]/g, '')) || 0;
+  annualBudget = n;
+  renderBudgetTracker();
+}
+
+function renderBudgetTracker() {
+  const used = totalBudget();
+  const total = annualBudget;
+  const pct = total > 0 ? (used / total * 100) : 0;
+  const remain = total - used;
+
+  document.getElementById('btUsed').textContent = used.toLocaleString('ko-KR') + '원';
+  document.getElementById('btTotal').textContent = total > 0 ? total.toLocaleString('ko-KR') + '원' : '미설정';
+
+  const pctEl = document.getElementById('btPct');
+  pctEl.textContent = total > 0 ? pct.toFixed(1) + '%' : '-';
+  pctEl.style.color = pct >= 100 ? '#dc2626' : pct >= 80 ? '#d97706' : '#16a34a';
+
+  document.getElementById('btRemain').textContent = total > 0
+    ? (remain >= 0 ? '잔여 ' + remain.toLocaleString('ko-KR') + '원' : '초과 ' + Math.abs(remain).toLocaleString('ko-KR') + '원')
+    : '연간 예산을 입력하세요';
+
+  const bar = document.getElementById('btBar');
+  const barW = Math.min(pct, 100).toFixed(1);
+  bar.style.width = barW + '%';
+  bar.className = 'progress-fill ' + (pct >= 100 ? 'p-over' : pct >= 80 ? 'p-warn' : 'p-safe');
+
+  const monthBarsEl = document.getElementById('btMonthBars');
+  if (total > 0) {
+    monthBarsEl.innerHTML = data.months.map(m => {
+      const mb = m.creators.reduce((s, c) => s + c.budget, 0);
+      const mp = (mb / total * 100).toFixed(1);
+      return `<div class="mbar-row">
+        <div class="mbar-label">${m.name}</div>
+        <div class="mbar-track"><div class="mbar-fill" style="width:${Math.min(mp,100)}%;background:${m.color}"></div></div>
+        <div class="mbar-val">${mb.toLocaleString('ko-KR')}원 (${mp}%)</div>
+      </div>`;
+    }).join('');
+  } else {
+    monthBarsEl.innerHTML = '';
+  }
+}
+
+function renderAll() {
+  renderMetrics();
+  renderBudgetTracker();
+  renderMonthSummary();
+  renderMonthDetail();
+  renderPerformance();
+  save();
+}
+
+function toggleMonth(bodyId, chevId) {
+  const b = document.getElementById(bodyId);
+  const c = document.getElementById(chevId);
+  if (b.classList.contains('open')) {
+    b.classList.remove('open'); b.style.display = 'none';
+    c.style.transform = 'rotate(0deg)';
+  } else {
+    b.classList.add('open'); b.style.display = 'block';
+    c.style.transform = 'rotate(180deg)';
+  }
+}
+
+function saveViews(monthId, ci, li, val) {
+  const m = data.months.find(x => x.id === monthId);
+  if (!m) return;
+  const v = parseInt(val.replace(/[^0-9]/g,'')) || 0;
+  m.creators[ci].links[li].views = v;
+  renderAll();
+}
+
+function toggleBudgetEdit(monthId, ci, show) {
+  const disp = document.getElementById(`bdisplay_${monthId}_${ci}`);
+  const inp = document.getElementById(`binput_${monthId}_${ci}`);
+  const btn = document.getElementById(`beditbtn_${monthId}_${ci}`);
+  if (show) {
+    disp.style.display = 'none'; inp.style.display = 'block'; btn.style.display = 'none'; inp.focus();
+  } else {
+    disp.style.display = 'block'; inp.style.display = 'none'; btn.style.display = 'block';
+  }
+}
+
+function saveBudget(monthId, ci, val) {
+  const m = data.months.find(x => x.id === monthId);
+  if (!m) return;
+  const v = parseInt(val.replace(/[^0-9]/g,'')) || 0;
+  m.creators[ci].budget = v;
+  renderAll();
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+  document.getElementById('page-' + id).style.display = 'block';
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+}
+
+// Add month modal
+let newCreatorCount = 0;
+function openAddMonth() {
+  newCreatorCount = 0;
+  document.getElementById('newMonthName').value = '';
+  document.getElementById('newCreatorList').innerHTML = '';
+  addCreatorField();
+  document.getElementById('addMonthModal').classList.add('open');
+}
+function closeAddMonth() {
+  document.getElementById('addMonthModal').classList.remove('open');
+}
+function addCreatorField() {
+  const id = newCreatorCount++;
+  const div = document.createElement('div');
+  div.className = 'creator-entry';
+  div.id = 'ce_' + id;
+  div.innerHTML = `
+    <div class="creator-entry-header">
+      <div class="creator-entry-title">크리에이터 ${id+1}</div>
+      <button class="btn btn-small" onclick="document.getElementById('ce_${id}').remove()">삭제</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">이름</label>
+        <input class="form-input creator-name-inp" placeholder="크리에이터 이름">
+      </div>
+      <div class="form-group">
+        <label class="form-label">예산 (원)</label>
+        <input class="form-input creator-budget-inp" placeholder="예: 5000000" type="number">
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:8px">
+      <label class="form-label">링크 (한 줄에 하나씩, 플랫폼 자동감지)</label>
+      <textarea class="form-input creator-links-inp" rows="3" placeholder="https://youtube.com/...&#10;https://instagram.com/...&#10;https://tiktok.com/..."></textarea>
+    </div>
+  `;
+  document.getElementById('newCreatorList').appendChild(div);
+}
+
+function detectPlatform(url) {
+  if (url.includes('youtube') || url.includes('youtu.be')) return 'yt';
+  if (url.includes('instagram')) return 'ig';
+  if (url.includes('tiktok')) return 'tt';
+  return 'yt';
+}
+function platformLabel(plat, url) {
+  if (plat === 'yt') return url.includes('shorts') ? 'YT Shorts' : 'YT 영상';
+  if (plat === 'ig') return 'IG Reel';
+  return 'TikTok';
+}
+
+function saveNewMonth() {
+  const name = document.getElementById('newMonthName').value.trim();
+  if (!name) { alert('월 이름을 입력하세요'); return; }
+  const color = document.getElementById('newMonthColor').value;
+  const creators = [];
+  document.querySelectorAll('.creator-entry').forEach(entry => {
+    const cname = entry.querySelector('.creator-name-inp').value.trim();
+    const budget = parseInt(entry.querySelector('.creator-budget-inp').value) || 0;
+    const linksRaw = entry.querySelector('.creator-links-inp').value.trim().split('\n').filter(l => l.trim());
+    if (!cname) return;
+    const links = linksRaw.map(url => {
+      url = url.trim();
+      const plat = detectPlatform(url);
+      return { platform: plat, label: platformLabel(plat, url), url, views: 0 };
+    });
+    creators.push({ id: 'c_' + Date.now() + Math.random(), name: cname, budget, links });
+  });
+  if (creators.length === 0) { alert('크리에이터를 최소 1명 입력하세요'); return; }
+  data.months.push({ id: 'm_' + Date.now(), name, color, creators });
+  closeAddMonth();
+  renderAll();
+}
+
+// Init
+renderAll();
+// open first month in detail by default
+document.querySelectorAll('.month-body').forEach((b,i) => { if(i>2) { b.style.display='none'; } });
+</script>
+
+
+</body></html>
